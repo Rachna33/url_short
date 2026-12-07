@@ -1,4 +1,4 @@
-
+// use prisma-8
 
 model User {
   id        Int                @id @default(autoincrement())
@@ -9,5 +9,11 @@ model User {
   updatedAt temporal.UpdatedAt
 }
 
-
-
+model todos{
+  id      Int     @default(autoincrement()) @id
+  title   String   
+  description String
+  done        Boolean
+  userId     Int
+  createdAt  DateTime @default(now())
+}
