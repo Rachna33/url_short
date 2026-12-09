@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'8d2e710a245a259105498afae1f55d1fb90c64564589ba63aa33cf34ccd86fcc'>;
+  StorageHashBase<'4829fd05e2a4232c57c39421f8777d06ad369bd3405a89460127bc2b3101ea00'>;
 export type ExecutionHash =
   ExecutionHashBase<'ca1db206ab948980eb4c846b0b2f2d095ac266f988fc0a5039aa7a1b40945695'>;
 export type ProfileHash =
@@ -311,7 +311,8 @@ export namespace Models {
     name: FieldOutputTypes['public']['User']['name'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     username: FieldOutputTypes['public']['User']['username'];
-    readonly [RelationKeys]?: never;
+    todos: public_todos[];
+    readonly [RelationKeys]?: 'todos';
   };
   export type public_todos = {
     description: FieldOutputTypes['public']['todos']['description'];
@@ -319,7 +320,8 @@ export namespace Models {
     id: FieldOutputTypes['public']['todos']['id'];
     title: FieldOutputTypes['public']['todos']['title'];
     userId: FieldOutputTypes['public']['todos']['userId'];
-    readonly [RelationKeys]?: never;
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
   };
 }
 
@@ -438,8 +440,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'todos_userId_idx_a489d58a';
+                  readonly prefix: 'todos_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'todos';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
           };
         };
@@ -494,7 +516,19 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly todos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'todos';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'User';
               readonly namespaceId: 'public';
@@ -531,7 +565,17 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'todos';
               readonly namespaceId: 'public';

@@ -1,9 +1,4 @@
 import express from "express"
-import {db} from './prisma/db'
+import {db} from './prisma/db.js'
+import { todo } from "node:test"
 
-const app=express()
-app.use(express.json())
-
-
-
-app.listen(3000)

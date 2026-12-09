@@ -7,6 +7,7 @@ model User {
   name      String?
   createdAt DateTime           @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
+  todos      todos[]
 }
 
 model todos{
@@ -15,5 +16,7 @@ model todos{
   description String
   done        Boolean
   userId     Int
-  createdAt  DateTime @default(now())
-}
+  user      User  @relation(fields:[userId], references:[id])
+ 
+} 
+
