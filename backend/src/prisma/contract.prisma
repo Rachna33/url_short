@@ -7,16 +7,5 @@ model User {
   name      String?
   createdAt DateTime           @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
-  todos      todos[]
-}
-
-model todos{
-  id      Int     @default(autoincrement()) @id
-  title   String   
-  description String
-  done        Boolean
-  userId     Int
-  user      User  @relation(fields:[userId], references:[id])
  
-} 
-
+}
