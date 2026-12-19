@@ -3,9 +3,23 @@
 model User {
   id        Int                @id @default(autoincrement())
   email     String             @unique
-  username  String?
   name      String?
+  passwordHash String
   createdAt DateTime           @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
+  urls       Url[]
  
 }
+ 
+ model Url {
+  id                Int         @id @default(autoincrement())
+  original_url      String  
+  short_url         String       @unique
+  custom_alias      String?      @unique
+  expiration_date   DateTime?
+  createdAt         DateTime    @default(now()) @onCreate(now())
+  clicks            Int         @default(0)
+  userId            Int
+  user              User   @relation(fields:[userId], references:[id], onDelete: Cascade)
+ }
+

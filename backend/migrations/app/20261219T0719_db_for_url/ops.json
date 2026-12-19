@@ -1,0 +1,342 @@
+[
+  {
+    "id": "dropColumn.User.username",
+    "label": "Drop column \"username\" from \"User\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "username",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"username\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "username"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"username\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"username\"",
+        "sql": "ALTER TABLE \"public\".\"User\" DROP COLUMN \"username\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"username\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "username"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"username\" on \"User\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.todos",
+    "label": "Drop table \"todos\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "todos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"todos\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"todos\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"todos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"todos\"",
+        "sql": "DROP TABLE \"public\".\"todos\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"todos\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"todos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"todos\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Url",
+    "label": "Create table \"Url\"",
+    "summary": "Creates table \"Url\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Url"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Url\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Url\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Url\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Url\"",
+        "sql": "CREATE TABLE \"public\".\"Url\" (\n  \"clicks\" int4 DEFAULT 0 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"custom_alias\" text,\n  \"expiration_date\" timestamptz(3),\n  \"id\" SERIAL NOT NULL,\n  \"original_url\" text NOT NULL,\n  \"short_url\" text NOT NULL,\n  \"userId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Url\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Url\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Url\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.Url.Url_custom_alias_key",
+    "label": "Add unique constraint on \"Url\" (custom_alias)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Url_custom_alias_key",
+        "table": "Url"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Url_custom_alias_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Url_custom_alias_key",
+          "public",
+          "\"public\".\"Url\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Url_custom_alias_key\" on \"Url\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Url_custom_alias_key\"",
+        "sql": "ALTER TABLE \"public\".\"Url\" ADD CONSTRAINT \"Url_custom_alias_key\" UNIQUE (\"custom_alias\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Url_custom_alias_key\" exists on (custom_alias)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Url_custom_alias_key",
+          "public",
+          "\"public\".\"Url\"",
+          "u",
+          "[\"custom_alias\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Url.Url_short_url_key",
+    "label": "Add unique constraint on \"Url\" (short_url)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Url_short_url_key",
+        "table": "Url"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Url_short_url_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Url_short_url_key",
+          "public",
+          "\"public\".\"Url\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Url_short_url_key\" on \"Url\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Url_short_url_key\"",
+        "sql": "ALTER TABLE \"public\".\"Url\" ADD CONSTRAINT \"Url_short_url_key\" UNIQUE (\"short_url\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Url_short_url_key\" exists on (short_url)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Url_short_url_key",
+          "public",
+          "\"public\".\"Url\"",
+          "u",
+          "[\"short_url\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Url.Url_userId_idx_a489d58a",
+    "label": "Create index \"Url_userId_idx_a489d58a\" on \"Url\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Url_userId_idx_a489d58a",
+        "table": "Url"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Url_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Url_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Url_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Url_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"Url_userId_idx_a489d58a\" ON \"public\".\"Url\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Url_userId_idx_a489d58a\" exists on \"Url\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Url_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"Url\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Url.Url_userId_fkey",
+    "label": "Add foreign key \"Url_userId_fkey\" on \"Url\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Url_userId_fkey",
+        "table": "Url"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Url_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Url_userId_fkey",
+          "public",
+          "\"public\".\"Url\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Url_userId_fkey\" on \"Url\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Url_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Url\"\nADD CONSTRAINT \"Url_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Url_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Url_userId_fkey",
+          "public",
+          "\"public\".\"Url\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

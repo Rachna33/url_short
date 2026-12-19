@@ -5,7 +5,7 @@ import  express, { Router }   from "express"
 const userRoutes=Router()
 
 userRoutes.get("/signup", async (req,res)=>{
-
+    
 })
 userRoutes.post("/page", async(req,res)=>{
     
