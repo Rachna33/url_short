@@ -415,7 +415,7 @@
     "storageHash": "0f50a8a9a76428e11f86b58368c6b096d7b9aca6808c182cf31e8da1d35229a3"
   },
   "execution": {
-    "executionHash": "434ccb9229f564d8edb1cedbac076d50396603415ba5b5cb5955173c575c9971",
+    "executionHash": "34418ebae009959a5fdd9835082e7176e78d6a01280bf08c8b061b4be6714074",
     "mutations": {
       "defaults": [
         {
@@ -428,20 +428,6 @@
           },
           "ref": {
             "entry": "Url",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "User",
             "field": "createdAt",
             "namespace": "public"
           }
