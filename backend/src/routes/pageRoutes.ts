@@ -1,6 +1,7 @@
 
 import 'dotenv/config'
-import {db} from "../prisma/db"
+
+import {db} from "../prisma/db.js"
 import  express, { Router }   from "express"
 
 const pageRoutes=Router()

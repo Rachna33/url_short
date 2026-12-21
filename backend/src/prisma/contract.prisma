@@ -5,7 +5,7 @@ model User {
   email     String             @unique
   name      String?
   passwordHash String
-  createdAt DateTime           @default(now()) 
+  createdAt DateTime           @default(now()) @onCreate(now())
   updatedAt DateTime            @onCreate(now()) @onUpdate(now())
   urls       Url[]
  
