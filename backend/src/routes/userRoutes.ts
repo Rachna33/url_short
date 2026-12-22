@@ -1,8 +1,7 @@
 import 'dotenv/config'
 import {db} from "../prisma/db.js"
-import  express, { Router }   from "express"
-import { userSchema, type urlSchema } from '../validation.js'
-import { error } from 'node:console'
+import { Router }   from "express"
+import { userSchema } from '../validation.js'
 import {z} from 'zod'
 import jwt from 'jsonwebtoken'
 import {JWT_PASSWORD} from '../config.js'
@@ -27,7 +26,7 @@ userRoutes.post("/signup", async (req,res)=>{
     try{
         // check user exists
         const existingUser= await db.orm.public.User
-        .where((u)=>u.email.eq(email)).first()
+        .where((u)=>u.email.eq(newEmail)).first()
         if(existingUser){
             return res.status(409).json({
                 message:"user already exists"
@@ -47,7 +46,7 @@ userRoutes.post("/signup", async (req,res)=>{
         if(e.code==='P2002' || e.code==='23505'){
             return res.status(403).json({
                 message: "email already exists",
-                fieldErros: {email:['email already exists']}
+                fieldErrors: {email:['email already exists']}
             })
         }
         return res.status(500).json({
@@ -68,26 +67,29 @@ userRoutes.post("/signin", async(req,res)=>{
     // }
 
     const {email, passwordHash}= req.body
-    const newEmail= email.trim().toLowerCase();
+    
 
-    if(!email || !passwordHash){
-        return res.status(411).json({
-            message: "field is empty"
-        })
-    }
-
-    //finding user
-    const findUser= await db.orm.public.User
-    .where((u)=>u.email.eq(newEmail)).first()
-
-    //if user doesn't exists
-    if(!findUser){
-        return res.status(401).json({
-            message: "Users doesn't exists!"
-        })
-    }
+    
 
     try{
+            
+            if(!email || !passwordHash){
+            return res.status(400).json({
+                message: "field is empty"
+            })
+        }
+
+        const newEmail= email.trim().toLowerCase();
+        //finding user
+        const findUser= await db.orm.public.User
+        .where((u)=>u.email.eq(newEmail)).first()
+
+        //if user doesn't exists
+        if(!findUser){
+            return res.status(401).json({
+                message: "Invalid credentials!"
+            })
+        }
         const isPassword= await argon2.verify(findUser.passwordHash,passwordHash )
         
         //if pasword is correct
@@ -117,7 +119,35 @@ userRoutes.post("/signin", async(req,res)=>{
 
 })
 userRoutes.get("/me",auth, async(req,res)=>{
+    //since it throws undefined when i do req.id
+    //const id= req.id
+    try{
+        const found= await db.orm.public.User
+        .where((u)=>u.id.eq(req.id))
+        .select('id','email').first()
+
+        if(!found) {
+        return res.status(401).json({
+            message: "unauthorised access"
+        })
+        }
+    res.status(200).json({found})
+    }catch(e){
+        return res.status(500).json({
+            message:"internal server error"
+        })
+    }
     
-    
+})
+
+userRoutes.post("/signout", auth, async(req,res)=>{
+    res.clearCookie("token",{
+        httpOnly:true,
+        secure: process.env.NODE_ENV==="production",
+        sameSite: process.env.NODE_ENV=== "production" ?"none":"lax"
+    });
+    res.status(200).json({
+        message:"Signed Out Successfully"
+    })
 })
 export default userRoutes
