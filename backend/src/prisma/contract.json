@@ -157,13 +157,6 @@
                   "kind": "scalar"
                 }
               },
-              "name": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "passwordHash": {
                 "nullable": false,
                 "type": {
@@ -209,9 +202,6 @@
                 },
                 "id": {
                   "column": "id"
-                },
-                "name": {
-                  "column": "name"
                 },
                 "passwordHash": {
                   "column": "passwordHash"
@@ -372,11 +362,6 @@
                   },
                   "nullable": false
                 },
-                "name": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
                 "passwordHash": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -412,10 +397,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0f50a8a9a76428e11f86b58368c6b096d7b9aca6808c182cf31e8da1d35229a3"
+    "storageHash": "b93b3fad94bbe11d31e5340d542f12a150483b404dcba9f302a0b6f5d9363337"
   },
   "execution": {
-    "executionHash": "34418ebae009959a5fdd9835082e7176e78d6a01280bf08c8b061b4be6714074",
+    "executionHash": "434ccb9229f564d8edb1cedbac076d50396603415ba5b5cb5955173c575c9971",
     "mutations": {
       "defaults": [
         {
@@ -428,6 +413,20 @@
           },
           "ref": {
             "entry": "Url",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "User",
             "field": "createdAt",
             "namespace": "public"
           }
