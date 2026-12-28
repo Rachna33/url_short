@@ -88,6 +88,8 @@ pageRoutes.get("/:shortCode", auth, async(req,res)=>{
 })
 
 pageRoutes.put("/update", auth, async(req,res)=>{
+   const contentBody= urlSchema.safeParse(req.body)
+
    
 })
 export default pageRoutes
