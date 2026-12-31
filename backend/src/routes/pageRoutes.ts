@@ -89,5 +89,8 @@ pageRoutes.get("/:shortCode", auth, async(req,res)=>{
 pageRoutes.delete("/:id", auth, async(res,req)=>{
    
 })
+pageRoutes.put("/update", auth, async(res, req)=>{
+   
+})
 
 export default pageRoutes
